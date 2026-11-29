@@ -20,3 +20,6 @@ arbgen-dev:
 
 arbgen-gen:
   cargo run -p arbgen
+
+new-post name:
+  hugo new content posts/$(date +%Y-%m-%d)-{{name}}/index.md
