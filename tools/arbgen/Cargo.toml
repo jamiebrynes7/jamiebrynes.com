@@ -7,7 +7,6 @@ edition = "2024"
 arborium = { version = "2.18.2", features = ["all-languages"] }
 clap = { version = "4.6.10", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
-serde_yaml = "0.9"
 walkdir = "2"
 notify = { version = "9", features = ["macos_fsevent"] }
 anyhow = "1"

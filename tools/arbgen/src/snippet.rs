@@ -2,6 +2,8 @@ use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 use std::path::Path;
 
+const FRONTMATTER_DELIMITER: &str = "+++";
+
 #[derive(Debug, Deserialize)]
 pub struct Frontmatter {
     pub lang: String,
@@ -23,20 +25,22 @@ pub fn parse_snippet(path: &Path) -> Result<Snippet> {
 fn parse_snippet_content(content: &str) -> Result<Snippet> {
     let content = content.trim();
 
-    if !content.starts_with("---") {
-        bail!("Snippet must start with '---' frontmatter delimiter");
+    if !content.starts_with(FRONTMATTER_DELIMITER) {
+        bail!("Snippet must start with '{FRONTMATTER_DELIMITER}' frontmatter delimiter");
     }
 
-    let after_first_delimiter = &content[3..];
+    let after_first_delimiter = &content[FRONTMATTER_DELIMITER.len()..];
     let end_delimiter_pos = after_first_delimiter
-        .find("---")
-        .context("Missing closing '---' frontmatter delimiter")?;
+        .find(FRONTMATTER_DELIMITER)
+        .with_context(|| {
+            format!("Missing closing '{FRONTMATTER_DELIMITER}' frontmatter delimiter")
+        })?;
 
     let frontmatter_str = &after_first_delimiter[..end_delimiter_pos].trim();
-    let code = after_first_delimiter[end_delimiter_pos + 3..].trim();
+    let code = after_first_delimiter[end_delimiter_pos + FRONTMATTER_DELIMITER.len()..].trim();
 
-    let frontmatter: Frontmatter = serde_yaml::from_str(frontmatter_str)
-        .context("Failed to parse frontmatter YAML")?;
+    let frontmatter: Frontmatter =
+        toml::from_str(frontmatter_str).context("Failed to parse frontmatter TOML")?;
 
     Ok(Snippet {
         frontmatter,
@@ -50,9 +54,9 @@ mod tests {
 
     #[test]
     fn test_parse_snippet() {
-        let content = r#"---
-lang: typescript
----
+        let content = r#"+++
+lang = "typescript"
++++
 const x: number = 42;
 "#;
         let snippet = parse_snippet_content(content).unwrap();
@@ -62,13 +66,19 @@ const x: number = 42;
 
     #[test]
     fn test_missing_start_delimiter() {
-        let content = "lang: typescript\n---\ncode";
+        let content = "lang = \"typescript\"\n+++\ncode";
         assert!(parse_snippet_content(content).is_err());
     }
 
     #[test]
     fn test_missing_end_delimiter() {
-        let content = "---\nlang: typescript\ncode";
+        let content = "+++\nlang = \"typescript\"\ncode";
+        assert!(parse_snippet_content(content).is_err());
+    }
+
+    #[test]
+    fn test_invalid_frontmatter() {
+        let content = "+++\nlang: typescript\n+++\ncode";
         assert!(parse_snippet_content(content).is_err());
     }
 }
