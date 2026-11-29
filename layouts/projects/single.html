@@ -8,7 +8,7 @@
           {{ .Params.status }}
         </p>
         {{ with .Params.githubSlug }}
-        {{ with index $.Site.Data.github . }}
+        {{ with index hugo.Data.github . }}
         <span class="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-400">
           {{ . }}
           <span class="text-yellow-500">
