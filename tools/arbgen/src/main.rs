@@ -30,7 +30,10 @@ fn main() -> Result<()> {
     let args = Args::parse();
 
     let config_path = args.config.canonicalize().with_context(|| {
-        format!("Failed to canonicalize config path: {}", args.config.display())
+        format!(
+            "Failed to canonicalize config path: {}",
+            args.config.display()
+        )
     })?;
 
     let config = config::Config::load(&config_path)?;

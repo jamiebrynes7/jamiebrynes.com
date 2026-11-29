@@ -55,7 +55,10 @@ mod tests {
     fn test_output_path() {
         let path = Path::new("/content/posts/example.snippet");
         let target = Target::new(path, Path::new("/content"));
-        assert_eq!(target.output_path(), PathBuf::from("/content/posts/example.gen.html"));
+        assert_eq!(
+            target.output_path(),
+            PathBuf::from("/content/posts/example.gen.html")
+        );
     }
 
     #[test]

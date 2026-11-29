@@ -2,8 +2,8 @@ use anyhow::{Context, Result};
 use std::path::Path;
 use walkdir::WalkDir;
 
-use crate::render::Renderer;
 use crate::output;
+use crate::render::Renderer;
 use crate::snippet::parse_snippet;
 use crate::target::{self, Target};
 
@@ -15,7 +15,11 @@ pub fn scan_and_process(target_dir: &Path) -> Result<()> {
     for entry in WalkDir::new(target_dir)
         .into_iter()
         .filter_map(|e| e.ok())
-        .filter(|e| e.path().extension().is_some_and(|ext| ext == target::SNIPPET_EXTENSION))
+        .filter(|e| {
+            e.path()
+                .extension()
+                .is_some_and(|ext| ext == target::SNIPPET_EXTENSION)
+        })
     {
         let target = Target::new(entry.path(), target_dir);
         process_snippet(&target, &highlighter)?;

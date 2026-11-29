@@ -35,8 +35,14 @@ mod tests {
     #[test]
     fn test_known_alias_returns_svg() {
         let icon = lang_icon("js");
-        assert!(icon.contains("<svg"), "expected SVG markup for known alias 'js'");
-        assert!(!icon.contains("stroke=\"currentColor\""), "should not be the fallback icon");
+        assert!(
+            icon.contains("<svg"),
+            "expected SVG markup for known alias 'js'"
+        );
+        assert!(
+            !icon.contains("stroke=\"currentColor\""),
+            "should not be the fallback icon"
+        );
     }
 
     #[test]

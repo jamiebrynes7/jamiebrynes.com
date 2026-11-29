@@ -5,8 +5,8 @@ use std::path::Path;
 use std::sync::mpsc;
 
 use crate::config;
-use crate::render::Renderer;
 use crate::output;
+use crate::render::Renderer;
 use crate::scanner::{self, process_snippet, remove_html_for_snippet};
 use crate::target::{self, Target};
 use crate::theme;
@@ -88,7 +88,10 @@ fn handle_event(
     let snippet_paths: Vec<_> = event
         .paths
         .iter()
-        .filter(|p| p.extension().is_some_and(|ext| ext == target::SNIPPET_EXTENSION))
+        .filter(|p| {
+            p.extension()
+                .is_some_and(|ext| ext == target::SNIPPET_EXTENSION)
+        })
         .collect();
 
     if snippet_paths.is_empty() {
