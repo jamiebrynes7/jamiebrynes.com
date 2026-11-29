@@ -5,14 +5,14 @@ use std::path::Path;
 use std::sync::mpsc;
 
 use crate::config;
-use crate::highlight::HtmlHighlighter;
+use crate::render::Renderer;
 use crate::output;
 use crate::scanner::{self, process_snippet, remove_html_for_snippet};
-use crate::target::Target;
+use crate::target::{self, Target};
 use crate::theme;
 
 pub fn watch(config_path: &Path, snippets_dir: &Path) -> Result<()> {
-    let highlighter = HtmlHighlighter::new();
+    let highlighter = Renderer::new();
 
     let (tx, rx) = mpsc::channel();
 
@@ -64,7 +64,7 @@ fn handle_event(
     config_path: &Path,
     config_filename: &std::ffi::OsString,
     snippets_dir: &Path,
-    highlighter: &HtmlHighlighter,
+    highlighter: &Renderer,
 ) {
     // Check if this is a config file change
     let is_config_change = event
@@ -88,7 +88,7 @@ fn handle_event(
     let snippet_paths: Vec<_> = event
         .paths
         .iter()
-        .filter(|p| p.extension().is_some_and(|ext| ext == "snippet"))
+        .filter(|p| p.extension().is_some_and(|ext| ext == target::SNIPPET_EXTENSION))
         .collect();
 
     if snippet_paths.is_empty() {

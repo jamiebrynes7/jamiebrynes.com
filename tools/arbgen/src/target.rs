@@ -2,6 +2,9 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
+pub const SNIPPET_EXTENSION: &str = "snippet";
+pub const OUTPUT_EXTENSION: &str = "gen.html";
+
 pub struct Target<'a> {
     path: &'a Path,
     target_dir: PathBuf,
@@ -26,7 +29,7 @@ impl<'a> Target<'a> {
     }
 
     pub fn output_path(&self) -> PathBuf {
-        self.path.with_extension("gen.html")
+        self.path.with_extension(OUTPUT_EXTENSION)
     }
 
     pub fn output_relative_path(&self) -> PathBuf {
@@ -41,5 +44,34 @@ impl<'a> Target<'a> {
         let out_path = self.output_path();
         std::fs::write(&out_path, html)
             .with_context(|| format!("Failed to write HTML file: {}", out_path.display()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_output_path() {
+        let path = Path::new("/content/posts/example.snippet");
+        let target = Target::new(path, Path::new("/content"));
+        assert_eq!(target.output_path(), PathBuf::from("/content/posts/example.gen.html"));
+    }
+
+    #[test]
+    fn test_relative_path() {
+        let path = Path::new("/content/posts/example.snippet");
+        let target = Target::new(path, Path::new("/content"));
+        assert_eq!(target.relative_path(), Path::new("posts/example.snippet"));
+    }
+
+    #[test]
+    fn test_output_relative_path() {
+        let path = Path::new("/content/posts/example.snippet");
+        let target = Target::new(path, Path::new("/content"));
+        assert_eq!(
+            target.output_relative_path(),
+            PathBuf::from("posts/example.gen.html")
+        );
     }
 }

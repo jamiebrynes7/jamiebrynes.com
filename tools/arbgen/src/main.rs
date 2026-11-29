@@ -1,6 +1,8 @@
 mod config;
-mod highlight;
+mod icon;
+mod line_numbers;
 mod output;
+mod render;
 mod scanner;
 mod snippet;
 mod target;
