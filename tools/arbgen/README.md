@@ -19,14 +19,14 @@ arbgen theme --light=${theme} --dark=${theme} --out=${output_path}
 `arbgen` looks for files with an extension of `.snippet`. These files are expected to be like this:
 
 ```
----
-lang: ts
----
++++
+lang = "ts"
++++
 const something: string = "foobar";
 console.log(something);
 ```
 
-The YAML frontmatter supports the following keys:
+The TOML frontmatter supports the following keys:
 
 - `lang`: the language of the snippet
 
