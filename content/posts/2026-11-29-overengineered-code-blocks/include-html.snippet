@@ -1,0 +1,5 @@
+---
+lang: plain
+---
+{{ $file := .Get 0 }}
+{{ (printf "%s%s" .Page.File.Dir $file) | readFile | safeHTML }}
