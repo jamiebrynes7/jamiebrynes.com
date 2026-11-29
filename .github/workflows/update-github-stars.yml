@@ -6,15 +6,34 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   update-stars:
     runs-on: ubuntu-latest
     steps:
+      # The PR is created and merged with the poppet-bot app token, not
+      # GITHUB_TOKEN: pushes made with GITHUB_TOKEN don't trigger CI/CD, so the
+      # required `deploy` check would never run and auto-merge would stall.
+      - name: Load secrets
+        id: op
+        uses: 1password/load-secrets-action@v5
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          POPPET_BOT_CLIENT_ID: op://dev/poppet-bot-github/username
+          POPPET_BOT_PRIVATE_KEY: op://dev/poppet-bot-github/poppet-bot.2026-04-26.private-key.pem
+
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ steps.op.outputs.POPPET_BOT_CLIENT_ID }}
+          private-key: ${{ steps.op.outputs.POPPET_BOT_PRIVATE_KEY }}
+
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Fetch GitHub star counts
         run: ./tools/fetch-github-stars.sh
@@ -32,15 +51,17 @@ jobs:
 
       - name: Create PR
         if: steps.diff.outputs.changed == 'true'
+        id: create-pr
         uses: peter-evans/create-pull-request@v7
         with:
+          token: ${{ steps.app-token.outputs.token }}
           commit-message: "chore: update github star counts"
           branch: update-github-stars
           title: "chore: update github star counts"
           body: Automated update of GitHub star counts in `data/github.json`.
 
       - name: Auto-merge PR
-        if: steps.diff.outputs.changed == 'true'
-        run: gh pr merge update-github-stars --auto --rebase --delete-branch
+        if: steps.diff.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number
+        run: gh pr merge ${{ steps.create-pr.outputs.pull-request-number }} --auto --rebase --delete-branch
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
