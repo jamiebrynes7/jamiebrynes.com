@@ -1,6 +1,8 @@
 baseURL: https://jamiebrynes.com
 languageCode: en-us
 title: Jamie Brynes
+ignoreFiles:
+  - \.gen\.html$
 taxonomies:
   tag: tags
 
