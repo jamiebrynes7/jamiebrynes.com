@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
   setupDarkModeToggle();
   setupMobileMenu();
   setupCodeCopyButtons();
+  setupTableOfContents();
 });
 
 function setupDarkModeToggle() {
@@ -116,4 +117,82 @@ function setupCodeCopyButtons() {
       }
     });
   });
+}
+
+function setupTableOfContents() {
+  const links = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-toc-link]"),
+  );
+  if (links.length === 0) return;
+
+  const ids = [...new Set(links.map((link) => link.dataset.tocLink))];
+  const headings = ids
+    .map((id) => document.getElementById(id))
+    .filter((heading): heading is HTMLElement => heading !== null);
+
+  // A section becomes current once its heading scrolls above this many pixels
+  // from the top of the viewport. Kept small so that jumping to a heading
+  // doesn't also pass the next heading in a short section.
+  const activationLine = 96;
+
+  // A clicked entry stays current until the reader scrolls themselves, since
+  // headings near the end of the page can't scroll up to the activation line.
+  let pinnedId: string | null = null;
+
+  const setActive = (activeId: string | null) => {
+    for (const link of links) {
+      if (link.dataset.tocLink === activeId) {
+        link.dataset.active = "true";
+        link.setAttribute("aria-current", "location");
+      } else {
+        delete link.dataset.active;
+        link.removeAttribute("aria-current");
+      }
+    }
+  };
+
+  const updateActive = () => {
+    if (pinnedId !== null) {
+      setActive(pinnedId);
+      return;
+    }
+
+    let activeId: string | null = null;
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top > activationLine) break;
+      activeId = heading.id;
+    }
+    setActive(activeId);
+  };
+
+  for (const link of links) {
+    link.addEventListener("click", () => {
+      pinnedId = link.dataset.tocLink ?? null;
+      setActive(pinnedId);
+    });
+  }
+
+  const unpin = () => {
+    pinnedId = null;
+  };
+  for (const event of ["wheel", "touchstart", "keydown", "mousedown"]) {
+    window.addEventListener(event, unpin, { passive: true });
+  }
+
+  // An IntersectionObserver misses headings that jump straight across the
+  // activation line (anchor links, dragging the scrollbar), so recompute on
+  // every scroll, at most once per frame.
+  let scheduled = false;
+  const scheduleUpdate = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      updateActive();
+    });
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  updateActive();
 }

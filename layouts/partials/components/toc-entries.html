@@ -1,0 +1,11 @@
+{{- /* Flattens a .Fragments.Headings tree into h2/h3 entries, in document order. */ -}}
+{{- $entries := slice -}}
+{{- range . -}}
+  {{- if and .ID (or (eq .Level 2) (eq .Level 3)) -}}
+    {{- $entries = $entries | append (dict "id" .ID "title" (.Title | plainify) "level" .Level) -}}
+  {{- end -}}
+  {{- with .Headings -}}
+    {{- $entries = $entries | append (partial "components/toc-entries.html" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $entries -}}
