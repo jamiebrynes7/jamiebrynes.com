@@ -1,31 +1,38 @@
 {{- /*
-  Table of contents for a page's h2/h3 headings: a rail fixed to the left edge
-  of the viewport on xl screens, and a collapsible block in place below that.
+  Table of contents for a page's h2/h3 headings: on xl screens, a rail fixed to
+  the left edge of the viewport that opens a contents card when clicked; below
+  that, a collapsible block in place.
 */ -}}
 {{- $entries := partial "components/toc-entries.html" .Fragments.Headings -}}
 {{- if and (ge (len $entries) 2) (ne .Params.toc false) -}}
 
 <nav aria-label="Table of contents" class="hidden xl:block fixed left-8 top-1/2 -translate-y-1/2 z-10">
-  <div class="relative group">
-    <ul aria-hidden="true" class="flex flex-col gap-3 py-1">
-      {{- range $entries }}
-      <li data-toc-link="{{ .id }}"
-        class="h-0.5 rounded-full bg-gray-300 dark:bg-gray-600 data-[active=true]:bg-gray-700 dark:data-[active=true]:bg-gray-200 {{ if eq .level 3 }}w-3 ml-2{{ else }}w-5{{ end }}">
-      </li>
-      {{- end }}
-    </ul>
-    <ul
-      class="absolute -left-4 -top-4 z-10 w-64 space-y-1.5 border border-gray-200 dark:border-gray-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">
-      {{- range $entries }}
-      <li class="{{ if eq .level 3 }}pl-4{{ end }}">
-        <a href="#{{ .id }}" data-toc-link="{{ .id }}"
-          class="block {{ if eq .level 3 }}text-gray-500 dark:text-gray-400{{ else }}text-gray-700 dark:text-gray-300{{ end }} hover:text-gray-900 dark:hover:text-gray-100 data-[active=true]:text-gray-900 dark:data-[active=true]:text-gray-100 data-[active=true]:font-semibold duration-200">
-          {{ .title }}
-        </a>
-      </li>
-      {{- end }}
-    </ul>
-  </div>
+  <details data-toc-rail class="relative group">
+    <summary aria-label="Table of contents"
+      class="list-none [&::-webkit-details-marker]:hidden cursor-pointer rounded-md p-2 outline-none focus-visible:ring-2 focus-visible:ring-gray-400 hover:bg-gray-200/70 dark:hover:bg-gray-800 group-open:bg-gray-200/70 dark:group-open:bg-gray-800 transition-colors duration-200">
+      <span class="flex flex-col gap-1.5">
+        {{- range $entries }}
+        <span data-toc-link="{{ .id }}"
+          class="block h-0.5 rounded-full bg-gray-400 dark:bg-gray-500 data-[active=true]:bg-gray-800 dark:data-[active=true]:bg-gray-100 {{ if eq .level 3 }}w-2.5 ml-1.5{{ else }}w-4{{ end }}">
+        </span>
+        {{- end }}
+      </span>
+    </summary>
+    <div
+      class="absolute left-full top-1/2 -translate-y-1/2 ml-3 w-56 rounded-lg border border-gray-200 dark:border-gray-700 bg-slate-50 dark:bg-slate-950 px-4 py-3.5 shadow-md">
+      <p class="mb-2.5 text-[11px] font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300">Contents</p>
+      <ul class="space-y-1.5">
+        {{- range $entries }}
+        <li class="{{ if eq .level 3 }}pl-3 text-[13px]{{ else }}text-sm{{ end }}">
+          <a href="#{{ .id }}" data-toc-link="{{ .id }}"
+            class="block leading-snug text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 data-[active=true]:text-gray-900 dark:data-[active=true]:text-gray-100 transition-colors duration-200">
+            {{ .title }}
+          </a>
+        </li>
+        {{- end }}
+      </ul>
+    </div>
+  </details>
 </nav>
 
 <details class="xl:hidden mt-8 border border-gray-200 dark:border-gray-700 text-sm">

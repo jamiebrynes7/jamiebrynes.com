@@ -166,6 +166,7 @@ function setupTableOfContents() {
   };
 
   for (const link of links) {
+    if (!(link instanceof HTMLAnchorElement)) continue;
     link.addEventListener("click", () => {
       pinnedId = link.dataset.tocLink ?? null;
       setActive(pinnedId);
@@ -191,6 +192,25 @@ function setupTableOfContents() {
       updateActive();
     });
   };
+
+  const rail = document.querySelector<HTMLDetailsElement>("[data-toc-rail]");
+  if (rail) {
+    const closeRail = () => {
+      rail.open = false;
+    };
+    rail
+      .querySelectorAll("a")
+      .forEach((link) => link.addEventListener("click", closeRail));
+    document.addEventListener("click", (event) => {
+      if (!rail.contains(event.target as Node)) closeRail();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && rail.open) {
+        closeRail();
+        rail.querySelector("summary")?.focus();
+      }
+    });
+  }
 
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   window.addEventListener("resize", scheduleUpdate, { passive: true });
