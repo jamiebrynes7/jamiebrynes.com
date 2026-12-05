@@ -1,0 +1,47 @@
+{{- /*
+  Table of contents for a page's h2/h3 headings: a rail fixed to the left edge
+  of the viewport on xl screens, and a collapsible block in place below that.
+*/ -}}
+{{- $entries := partial "components/toc-entries.html" .Fragments.Headings -}}
+{{- if and (ge (len $entries) 2) (ne .Params.toc false) -}}
+
+<nav aria-label="Table of contents" class="hidden xl:block fixed left-8 top-1/2 -translate-y-1/2 z-10">
+  <div class="relative group">
+    <ul aria-hidden="true" class="flex flex-col gap-3 py-1">
+      {{- range $entries }}
+      <li data-toc-link="{{ .id }}"
+        class="h-0.5 rounded-full bg-gray-300 dark:bg-gray-600 data-[active=true]:bg-gray-700 dark:data-[active=true]:bg-gray-200 {{ if eq .level 3 }}w-3 ml-2{{ else }}w-5{{ end }}">
+      </li>
+      {{- end }}
+    </ul>
+    <ul
+      class="absolute -left-4 -top-4 z-10 w-64 space-y-1.5 border border-gray-200 dark:border-gray-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">
+      {{- range $entries }}
+      <li class="{{ if eq .level 3 }}pl-4{{ end }}">
+        <a href="#{{ .id }}" data-toc-link="{{ .id }}"
+          class="block {{ if eq .level 3 }}text-gray-500 dark:text-gray-400{{ else }}text-gray-700 dark:text-gray-300{{ end }} hover:text-gray-900 dark:hover:text-gray-100 data-[active=true]:text-gray-900 dark:data-[active=true]:text-gray-100 data-[active=true]:font-semibold duration-200">
+          {{ .title }}
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </div>
+</nav>
+
+<details class="xl:hidden mt-8 border border-gray-200 dark:border-gray-700 text-sm">
+  <summary class="cursor-pointer select-none px-4 py-2 font-semibold text-gray-800 dark:text-gray-200">
+    Contents
+  </summary>
+  <ul class="space-y-1.5 px-4 pb-3 pt-1">
+    {{- range $entries }}
+    <li class="{{ if eq .level 3 }}pl-4{{ end }}">
+      <a href="#{{ .id }}" data-toc-link="{{ .id }}"
+        class="text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 data-[active=true]:text-gray-900 dark:data-[active=true]:text-gray-100 data-[active=true]:font-semibold duration-200">
+        {{ .title }}
+      </a>
+    </li>
+    {{- end }}
+  </ul>
+</details>
+
+{{- end -}}
