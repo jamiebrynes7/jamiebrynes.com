@@ -5,17 +5,20 @@
 
 {{ $codeCss := resources.Get "css/code.css" | resources.Minify }}
 {{ $codeGenCss := resources.Get "css/code.gen.css" | resources.Minify }}
-{{ $codeCombined := slice $codeCss $codeGenCss | resources.Concat "code.combined.css" }}
+{{ $codeCombined := slice $codeCss $codeGenCss | resources.Concat "code.combined.css" | fingerprint }}
 <link rel="preload stylesheet" as="style" href="{{ $codeCombined.RelPermalink }}" />
 
 {{ if hugo.IsServer }}
 <link rel="preload stylesheet" as="style" href="/main.css" />
 {{ else }}
-<link rel="preload stylesheet" as="style" href="/main.min.css" />
+{{- /* The query string changes whenever the CSS does, so browsers and the CDN
+  never pair a new page with a stale cached stylesheet. */ -}}
+{{ $cssVersion := readFile "static/main.min.css" | md5 }}
+<link rel="preload stylesheet" as="style" href="/main.min.css?v={{ $cssVersion }}" />
 {{ end }}
 
 {{ $jsOpts := dict "minify" true }}
-{{ $js := resources.Get "js/main.ts" | js.Build $jsOpts }}
+{{ $js := resources.Get "js/main.ts" | js.Build $jsOpts | fingerprint }}
 <script type="text/javascript" src="{{ $js.RelPermalink }}"></script>
 
 <title>
